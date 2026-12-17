@@ -1,5 +1,7 @@
 export 'app_shell.dart';
 export 'auth_scaffold.dart';
+export 'form_message.dart';
+export 'network_photo.dart';
 export 'panel_heading.dart';
 export 'pixel_badge.dart';
 export 'pixel_button.dart';

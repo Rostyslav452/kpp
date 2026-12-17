@@ -1,17 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'package:provider/provider.dart';
 import '../../core/widgets/widgets.dart';
-
-class _Task {
-  _Task(this.title, this.detail, this.action, this.emoji, {this.done = false});
-
-  final String title;
-  final String detail;
-  final String action;
-  final String emoji;
-  bool done;
-}
+import '../../state/plants_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,24 +15,21 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Hardcoded-дані замість запиту до сервера.
-  static const String _userName = 'Mara Dune';
 
-  final List<_Task> _tasks = [
-    _Task('Sunny the Aloe', 'Kitchen windowsill · 250 ml', 'WATERING', '🪴', done: true),
-    _Task('Fernie', 'Bath room · 8 gentle sprays', 'MISTING', '🌿'),
-    _Task('Desert Rose', 'Studio shelf · quarter turn', 'ROTATION', '🌺'),
+  static const _months = [
+    'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
   ];
-
-  int get _doneCount => _tasks.where((t) => t.done).length;
 
   @override
   Widget build(BuildContext context) {
-    final progress = '$_doneCount OF ${_tasks.length} TASKS COMPLETE';
+    final provider = context.watch<PlantsProvider>();
+    final tasks = provider.todayTasks;
+    final doneCount = tasks.where(PlantsProvider.wateredToday).length;
+    final progress = '$doneCount OF ${tasks.length} TASKS COMPLETE';
+    final now = DateTime.now();
 
     return AppShell(
       selected: AppSection.tasks,
-      userName: _userName.toUpperCase(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 30),
         child: Column(
@@ -79,24 +68,31 @@ class _HomeScreenState extends State<HomeScreen> {
                                     Text(progress, style: AppText.pixel(11, AppColors.muted)),
                                   ],
                                 ),
-                                const PixelBadge(
-                                  'OCT 22',
+                                PixelBadge(
+                                  '${_months[now.month - 1]} ${now.day}',
                                   color: AppColors.wood,
                                   borderColor: AppColors.bark,
                                   borderWidth: 3,
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 22),
-                            for (final task in _tasks) ...[
+                            if (provider.loading)
+                              const Center(child: CircularProgressIndicator(color: AppColors.green))
+                            else if (tasks.isEmpty)
+                              Text('No plants need care today.',
+                                  style: AppText.pixel(13, AppColors.muted)),
+                            for (final plant in tasks) ...[
                               TaskCard(
-                                title: task.title,
-                                detail: task.detail,
-                                action: task.action,
-                                emoji: task.emoji,
-                                done: task.done,
-                                onToggle: () => setState(() => task.done = !task.done),
+                                title: plant.name,
+                                detail: '${plant.location} · every ${plant.wateringIntervalDays} days',
+                                action: 'WATERING',
+                                emoji: '🪴',
+                                done: PlantsProvider.wateredToday(plant),
+                                onToggle: () {
+                                  if (!PlantsProvider.wateredToday(plant)) provider.water(plant);
+                                },
                               ),
                               const SizedBox(height: 14),
                             ],
@@ -108,11 +104,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                 PixelButton(
                                   label: 'Complete all',
                                   width: 190,
-                                  onPressed: () => setState(() {
-                                    for (final t in _tasks) {
-                                      t.done = true;
+                                  loading: provider.saving,
+                                  onPressed: () {
+                                    for (final plant in tasks) {
+                                      if (!PlantsProvider.wateredToday(plant)) provider.water(plant);
                                     }
-                                  }),
+                                  },
                                 ),
                               ],
                             ),

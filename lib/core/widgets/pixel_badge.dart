@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Невелика мітка/бейдж
 class PixelBadge extends StatelessWidget {
   const PixelBadge(
     this.text, {

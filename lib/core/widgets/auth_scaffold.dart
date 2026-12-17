@@ -4,7 +4,6 @@ import '../theme/app_colors.dart';
 import 'pixel_badge.dart';
 import 'wooden_panel.dart';
 
-/// Спільний каркас для екранів входу та реєстрації
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -95,13 +94,11 @@ class _DesertBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Фон експортується з Figma ("Desert landscape") у assets/images/desert.png.
-        // Якщо файлу немає — показується градієнт.
         Image.asset(
           'assets/images/desert.png',
           fit: BoxFit.cover,
           filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) => const DecoratedBox(
+          errorBuilder: (_, _, _) => const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,

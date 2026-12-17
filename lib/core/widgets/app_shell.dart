@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import '../../state/auth_provider.dart';
 import '../theme/app_colors.dart';
 
 enum AppSection { tasks, plants, addPlant, profile }
 
-/// Каркас внутрішніх екранів: темний сайдбар зліва,контент справа
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.selected,
-    required this.userName,
     required this.child,
   });
 
   final AppSection selected;
-  final String userName;
   final Widget child;
 
   @override
@@ -22,7 +21,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: Row(
         children: [
-          _Sidebar(selected: selected, userName: userName),
+          _Sidebar(selected: selected),
           Expanded(child: child),
         ],
       ),
@@ -31,10 +30,9 @@ class AppShell extends StatelessWidget {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.selected, required this.userName});
+  const _Sidebar({required this.selected});
 
   final AppSection selected;
-  final String userName;
 
   void _go(BuildContext context, AppSection section, String route) {
     if (section != selected) Navigator.pushReplacementNamed(context, route);
@@ -71,16 +69,17 @@ class _Sidebar extends StatelessWidget {
                 selected: selected == AppSection.tasks,
                 onTap: () => _go(context, AppSection.tasks, '/home'),
               ),
-              // Ці розділи ще без екранів — просто візуальні пункти меню.
               _NavItem(
                 label: 'PLANT SATCHEL',
                 icon: LucideIcons.sprout,
                 selected: selected == AppSection.plants,
+                onTap: () => _go(context, AppSection.plants, '/plants'),
               ),
               _NavItem(
                 label: 'ADD PLANT',
                 icon: LucideIcons.squarePlus,
                 selected: selected == AppSection.addPlant,
+                onTap: () => _go(context, AppSection.addPlant, '/plants/add'),
               ),
               _NavItem(
                 label: 'CHARACTER',
@@ -109,10 +108,12 @@ class _Sidebar extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    userName,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.pixel(11, AppColors.cream),
+                  child: Consumer<AuthProvider>(
+                    builder: (context, auth, _) => Text(
+                      auth.displayName.toUpperCase(),
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.pixel(11, AppColors.cream),
+                    ),
                   ),
                 ),
               ],

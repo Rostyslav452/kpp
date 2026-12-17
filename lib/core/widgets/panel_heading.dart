@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_colors.dart';
 import 'pixel_badge.dart';
 
-/// Заголовок панелі: бейдж, назва, підзаголовок
 class PanelHeading extends StatelessWidget {
   const PanelHeading({
     super.key,

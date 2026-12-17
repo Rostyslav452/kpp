@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "prod",
+  "APP_NAME": "Duneward",
+  "ENABLE_LOGGING": false
+}

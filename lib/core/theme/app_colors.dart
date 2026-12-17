@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Кольори з макета Figma.
 class AppColors {
   AppColors._();
 
@@ -26,7 +25,6 @@ class AppColors {
   static const greenShadow = Color(0x9917210F);
 }
 
-/// Єдиний піксельний моноширинний стиль тексту (Cousine Bold у макеті).
 class AppText {
   AppText._();
 

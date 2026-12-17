@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Підкреслене текстове посилання
 class PixelLink extends StatelessWidget {
   const PixelLink(this.text, {super.key, required this.onTap, this.color = AppColors.greenDark});
 
@@ -22,7 +21,6 @@ class PixelLink extends StatelessWidget {
   }
 }
 
-/// «——— NEW KEEPER? SIGN UP ———»
 class LabeledDivider extends StatelessWidget {
   const LabeledDivider({super.key, required this.prompt, required this.link, required this.onLink});
 

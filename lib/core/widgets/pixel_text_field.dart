@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Стилізоване текстове поле: підпис, іконка, поле вводу, підказка знизу
 class PixelTextField extends StatelessWidget {
   const PixelTextField({
     super.key,
@@ -12,6 +11,10 @@ class PixelTextField extends StatelessWidget {
     this.initialValue,
     this.helper,
     this.obscureText = false,
+    this.controller,
+    this.validator,
+    this.keyboardType,
+    this.enabled = true,
   });
 
   final String label;
@@ -20,6 +23,15 @@ class PixelTextField extends StatelessWidget {
   final String? initialValue;
   final String? helper;
   final bool obscureText;
+  final TextEditingController? controller;
+  final FormFieldValidator<String>? validator;
+  final TextInputType? keyboardType;
+  final bool enabled;
+
+  static OutlineInputBorder _border(Color color) => OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: color, width: 4),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -28,38 +40,41 @@ class PixelTextField extends StatelessWidget {
       children: [
         Text(label, style: AppText.pixel(13, AppColors.ink)),
         const SizedBox(height: 8),
-        Container(
-          height: 58,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: AppColors.inputBg,
-            border: Border.all(color: AppColors.bark, width: 4),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 19, color: AppColors.muted),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  initialValue: initialValue,
-                  obscureText: obscureText,
-                  cursorColor: AppColors.bark,
-                  style: AppText.pixel(15, AppColors.muted),
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    isDense: true,
-                    hintText: hint,
-                    hintStyle: AppText.pixel(15, AppColors.muted),
-                  ),
-                ),
-              ),
-            ],
+        TextFormField(
+          controller: controller,
+          initialValue: controller == null ? initialValue : null,
+          obscureText: obscureText,
+          validator: validator,
+          keyboardType: keyboardType,
+          enabled: enabled,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          cursorColor: AppColors.bark,
+          style: AppText.pixel(15, AppColors.muted),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: AppColors.inputBg,
+            contentPadding: const EdgeInsets.symmetric(vertical: 19),
+            hintText: hint,
+            hintStyle: AppText.pixel(15, AppColors.muted),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 16, right: 12),
+              child: Icon(icon, size: 19, color: AppColors.muted),
+            ),
+            prefixIconConstraints: const BoxConstraints(),
+            border: _border(AppColors.bark),
+            enabledBorder: _border(AppColors.bark),
+            focusedBorder: _border(AppColors.bark),
+            disabledBorder: _border(AppColors.bark),
+            errorBorder: _border(AppColors.danger),
+            focusedErrorBorder: _border(AppColors.danger),
+            helperText: helper,
+            helperStyle: AppText.pixel(11, AppColors.muted),
+            helperMaxLines: 2,
+            errorStyle: AppText.pixel(11, AppColors.danger),
+            errorMaxLines: 2,
           ),
         ),
-        if (helper != null) ...[
-          const SizedBox(height: 8),
-          Text(helper!, style: AppText.pixel(11, AppColors.muted)),
-        ],
       ],
     );
   }

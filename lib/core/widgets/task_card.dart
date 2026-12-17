@@ -4,7 +4,6 @@ import '../theme/app_colors.dart';
 import 'pixel_badge.dart';
 import 'pixel_checkbox.dart';
 
-/// Картка завдання догляду за рослиною.
 class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,

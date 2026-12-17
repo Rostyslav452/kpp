@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/validators.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/auth_repository.dart';
 
-/// Відкриває модальне вікно відновлення пароля.
 Future<void> showPasswordRecoveryDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
@@ -20,7 +21,34 @@ class PasswordRecoveryDialog extends StatefulWidget {
 }
 
 class _PasswordRecoveryDialogState extends State<PasswordRecoveryDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+
   bool _sent = false;
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await authRepository.sendPasswordReset(email: _email.text);
+      if (mounted) setState(() => _sent = true);
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +63,9 @@ class _PasswordRecoveryDialogState extends State<PasswordRecoveryDialog> {
           children: [
             WoodenPanel(
               padding: const EdgeInsets.fromLTRB(40, 32, 40, 34),
-              child: Column(
+              child: Form(
+                key: _formKey,
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -46,32 +76,32 @@ class _PasswordRecoveryDialogState extends State<PasswordRecoveryDialog> {
                         'Tell the courier where to deliver your recovery scroll. It should arrive within a few minutes.',
                   ),
                   const SizedBox(height: 24),
-                  const PixelTextField(
+                  PixelTextField(
                     label: 'Email',
                     icon: LucideIcons.mail,
                     hint: 'name@domain.com',
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: Validators.email,
+                    enabled: !_loading,
                   ),
                   const SizedBox(height: 18),
                   PixelButton(
-                    label: 'Reset Password',
+                    label: _loading ? 'Sending...' : 'Reset Password',
                     icon: LucideIcons.scrollText,
-                    // Без бізнес-логіки: лише показуємо, що лист "відправлено".
-                    onPressed: () => setState(() => _sent = true),
+                    loading: _loading,
+                    onPressed: _submit,
                   ),
                   const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.note,
-                      border: Border.all(color: AppColors.gold, width: 2),
-                    ),
-                    child: Text(
+                  if (_error != null)
+                    FormMessage(_error!)
+                  else
+                    FormMessage(
                       _sent
-                          ? 'The courier is on the way! Check your inbox.'
+                          ? 'The courier is on the way! If an account exists for this email, check your inbox.'
                           : 'Check your spam satchel if the courier takes a wrong turn.',
-                      style: AppText.pixel(11, AppColors.muted, height: 1.4),
+                      isError: false,
                     ),
-                  ),
                   const SizedBox(height: 18),
                   Center(
                     child: PixelLink(
@@ -80,6 +110,7 @@ class _PasswordRecoveryDialogState extends State<PasswordRecoveryDialog> {
                     ),
                   ),
                 ],
+                ),
               ),
             ),
             Positioned(
